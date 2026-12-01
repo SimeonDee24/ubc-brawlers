@@ -418,7 +418,7 @@ export class Renderer {
       ctx.fillStyle = 'rgba(127,196,255,0.7)'; ctx.fillRect(-28, 0, 40, 2.5);
       // the board
       ctx.fillStyle = OUT; ctx.beginPath(); ctx.ellipse(1, -1, 13, 2.4, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ff8fc6'; ctx.beginPath(); ctx.ellipse(1, -1.2, 12.2, 1.7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = g.board || '#ff8fc6'; ctx.beginPath(); ctx.ellipse(1, -1.2, 12.2, 1.7, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ffffff'; ctx.fillRect(-8, -1.6, 18, 0.6);
       ctx.restore();
     }
@@ -1029,6 +1029,64 @@ export class Renderer {
         }
         ctx.globalAlpha = 1;
       }
+    } else if (g.kind === 'paddle') held(() => {
+      // a pickleball paddle: wrapped grip, then a wide rounded blue face
+      ctx.fillStyle = OUT; ctx.fillRect(-1.4, -4, 2.8, 9); this.roundRect(-5, 4, 10, 12.5, 3);
+      ctx.fillStyle = '#f4f6fa'; ctx.fillRect(-0.8, -3.4, 1.6, 7.6);
+      ctx.fillStyle = '#2f6fd0'; this.roundRect(-4.3, 4.7, 8.6, 11.1, 2.5);
+      ctx.fillStyle = '#7fb8ff'; this.roundRect(-3.3, 5.6, 2.4, 9, 1.2);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(-4.3, 7, 8.6, 0.6);
+    });
+    else if (g.kind === 'pokebowl') {
+      // a blue poke bowl in her hand: rice, salmon and tuna cubes, avocado slices; less after the bite
+      const bitten = fr > 24;
+      ctx.save(); ctx.translate(hx, hy); ctx.scale(dir, 1);
+      ctx.fillStyle = OUT; ctx.beginPath(); ctx.moveTo(-5.4, -2.6); ctx.lineTo(5.4, -2.6); ctx.quadraticCurveTo(5, 3.6, 0, 3.8); ctx.quadraticCurveTo(-5, 3.6, -5.4, -2.6); ctx.fill();
+      ctx.fillStyle = '#2f6fd0'; ctx.beginPath(); ctx.moveTo(-4.6, -2); ctx.lineTo(4.6, -2); ctx.quadraticCurveTo(4.2, 3, 0, 3.1); ctx.quadraticCurveTo(-4.2, 3, -4.6, -2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(-3.6, 0, 7.2, 0.6);
+      const top = bitten ? -2.8 : -4;
+      ctx.fillStyle = '#f6f3ea'; ctx.beginPath(); ctx.ellipse(0, -2.2, 4.6, bitten ? 1 : 1.9, 0, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff8a5c'; ctx.fillRect(-3, top, 1.6, 1.4); if (!bitten) ctx.fillRect(0.6, top - 0.2, 1.6, 1.4);
+      ctx.fillStyle = '#c8323f'; ctx.fillRect(-1.2, top + 0.2, 1.5, 1.3);
+      ctx.fillStyle = '#7fae3a'; ctx.fillRect(2.4, top + 0.4, 1.6, 1); ctx.fillStyle = '#c6dd7a'; ctx.fillRect(2.4, top + 0.4, 1.6, 0.4);
+      ctx.restore();
+    }
+    else if (g.kind === 'avocado') held(() => {
+      // a giant avocado half: dark skin, green flesh going pale at the middle, the big pit near the end
+      ctx.fillStyle = OUT; ctx.beginPath(); ctx.ellipse(0, 10, 6.2, 9.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2f4a1c'; ctx.beginPath(); ctx.ellipse(0, 10, 5.5, 8.7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#9cc24a'; ctx.beginPath(); ctx.ellipse(0, 10, 4.6, 7.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#d8e88a'; ctx.beginPath(); ctx.ellipse(0, 11.5, 3.3, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(0, 13, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8a5a2e'; ctx.beginPath(); ctx.arc(0, 13, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b07a46'; ctx.fillRect(-1.2, 11.8, 1, 1);
+    });
+    else if (g.kind === 'volcano') {
+      // a little volcano pushing up out of the floor in front of her, then blowing lava straight up
+      const fy = f.y / FX, vx = f.x / FX + dir * 10, grow = Math.min(1, (fr - g.from) / 3), H = 9 * grow;
+      ctx.fillStyle = OUT; ctx.beginPath(); ctx.moveTo(vx - 9.5, fy); ctx.lineTo(vx - 2.8, fy - H - 0.6); ctx.lineTo(vx + 2.8, fy - H - 0.6); ctx.lineTo(vx + 9.5, fy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#5a4a46'; ctx.beginPath(); ctx.moveTo(vx - 8.6, fy); ctx.lineTo(vx - 2.2, fy - H); ctx.lineTo(vx + 2.2, fy - H); ctx.lineTo(vx + 8.6, fy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#4f8a3a'; ctx.fillRect(vx - 8, fy - 1.6, 16, 1.6);
+      if (act >= 0) {
+        const k = act, top = fy - H - 6 - 30 * Math.min(1, k * 2.5);
+        ctx.globalAlpha = Math.max(0, 1 - k * 0.8);
+        ctx.fillStyle = '#ff7a1c'; ctx.beginPath(); ctx.moveTo(vx - 2.4, fy - H); ctx.lineTo(vx - 4.5, top); ctx.lineTo(vx + 4.5, top); ctx.lineTo(vx + 2.4, fy - H); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffd23f'; ctx.fillRect(vx - 1.2, top + 2, 2.4, fy - H - top - 2);
+        for (let i = 0; i < 6; i++) { const a = i * 1.05, rr = 3 + ((i * 7) % 4); ctx.fillStyle = i & 1 ? '#ff7a1c' : '#c8322b'; ctx.beginPath(); ctx.arc(vx + Math.cos(a) * rr * 1.6, top + Math.sin(a) * rr - k * 6, 1.8, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = '#6a6470'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(vx + (i - 1) * 4, top - 4 - k * 10, 3, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 1;
+      }
+    }
+    else if (g.kind === 'hula') {
+      // a flower lei and a grass skirt round her waist; while she spins the strands flare out both sides
+      const hipY = f.y / FX + s.hip[1] / FX - 4, cx = f.x / FX, flare = act >= 0 ? 6 + 4 * Math.abs(Math.sin(fr * 0.85)) : 0;
+      for (let i = 0; i < 12; i++) {
+        const u = (i / 11) * 2 - 1, x0 = cx + u * 5.5, len = 9 + ((i * 5) % 3);
+        ctx.strokeStyle = OUT; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x0, hipY - 1); ctx.lineTo(x0 + u * flare * 1.6, hipY + len - flare * 0.6); ctx.stroke();
+        ctx.strokeStyle = i & 1 ? '#7fae3a' : '#a6c85a'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x0, hipY - 1); ctx.lineTo(x0 + u * flare * 1.6, hipY + len - flare * 0.6); ctx.stroke();
+      }
+      const ny = f.y / FX + s.neck[1] / FX + 3;
+      for (let i = 0; i < 7; i++) { ctx.fillStyle = ['#ff5c8a', '#ffd23f', '#ffffff', '#3f7fd0'][i % 4]; ctx.beginPath(); ctx.arc(cx + (i - 3) * 1.7, ny + Math.abs(i - 3) * -0.5 + 1.5, 1.1, 0, Math.PI * 2); ctx.fill(); }
     }
   }
 
@@ -1759,6 +1817,29 @@ export class Renderer {
         const hgt = w * 0.95 + 1.6;
         ctx.beginPath(); ctx.moveTo(d.r + 2 + (w - d.r * 0.9) * 0.6, 0); ctx.lineTo(-1.5, -hgt); ctx.lineTo(-1.5, hgt); ctx.closePath(); ctx.fill();
       }
+      ctx.restore();
+      return;
+    }
+    if (d.draw === 'maki') {
+      // a maki roll tumbling along: nori outside, a ring of rice, salmon and avocado in the middle
+      const a = p.spin / 512;
+      ctx.save(); ctx.globalAlpha = fade; ctx.translate(x, y); ctx.rotate(a);
+      ctx.fillStyle = '#100d16'; ctx.beginPath(); ctx.arc(0, 0, d.r + 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1f3324'; ctx.beginPath(); ctx.arc(0, 0, d.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f6f3ea'; ctx.beginPath(); ctx.arc(0, 0, d.r - 1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff8a5c'; ctx.fillRect(-1.8, -1.6, 2.2, 2.2);
+      ctx.fillStyle = '#7fae3a'; ctx.fillRect(0.4, -0.4, 1.6, 2);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(-2.6, 1.6, 1, 1);
+      ctx.restore();
+      return;
+    }
+    if (d.draw === 'pickleball') {
+      // a yellow pickleball with holes, spinning
+      const a = p.spin / 512;
+      ctx.save(); ctx.globalAlpha = fade; ctx.translate(x, y); ctx.rotate(a);
+      ctx.fillStyle = '#100d16'; ctx.beginPath(); ctx.arc(0, 0, d.r + 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e8f04a'; ctx.beginPath(); ctx.arc(0, 0, d.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#9aa52a'; for (const [hx, hy] of [[-1.2, -1], [1, -1.2], [0, 1.2], [1.6, 0.8]]) ctx.fillRect(hx - 0.4, hy - 0.4, 0.8, 0.8);
       ctx.restore();
       return;
     }
