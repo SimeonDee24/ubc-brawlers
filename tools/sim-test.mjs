@@ -782,7 +782,7 @@ for (const hold of [0, 30]) {
 // Roster: two fighters, two skins each, sharing every normal attack
 {
   const { CHARACTERS } = await import('../characters/index.js');
-  check('fourteen characters with two skins each', CHARACTERS.length === 14 && CHARACTERS.every((c) => c.palettes.length === 2), CHARACTERS.map((c) => c.name + ':' + c.palettes.length).join(' '));
+  check('fifteen characters with two skins each', CHARACTERS.length === 15 && CHARACTERS.every((c) => c.palettes.length === 2), CHARACTERS.map((c) => c.name + ':' + c.palettes.length).join(' '));
   const [, kae, luc] = CHARACTERS;
   const sim = (await import('../characters/base.js')).BASE;   // the shared 2D template the cast is built on
   const shared = ['jab1', 'ftilt', 'utilt', 'dtilt', 'dashAttack', 'nair', 'fair', 'bair', 'uair', 'dair', 'grab'];
@@ -1547,6 +1547,25 @@ for (const hold of [0, 30]) {
   const pv = p.fighters[1];
   for (let i = 0; i < 50; i++) step(p, [0, BTN.LEFT]);
   check('Dookie sits on the floor, and stepping in it is 6%', still && pv.percent === 60, `on the floor after 3s: ${still}, ${pv.percent / 10}%`);
+}
+
+// Jing: sushi, Hawaii, avocados, pickleball and food
+{
+  const { getCharacter } = await import('../characters/index.js');
+  const jg = getCharacter('jing'), sim = (await import('../characters/base.js')).BASE;
+  check('Jing has her own smashes and specials', ['fsmash', 'usmash', 'dsmash'].every((m) => jg.moves[m] !== sim.moves[m]) && ['neutral', 'side', 'up', 'down'].every((k) => jg.moves[jg.specials[k]] && jg.animations[jg.specials[k]]));
+  const mk = (dx = 26, dy = 0) => { const s = createMatch({ ...setup, players: [{ charId: 'jing', alt: 0 }, { charId: 'simeon', alt: 1 }] }); const [a, v] = s.fighters; v.x = a.x + dx * FX; v.y += dy * FX; if (dy) { v.grounded = 0; v.ground = -1; } return s; };
+  const run = (s, first, n = 80) => { step(s, [first, 0]); for (let i = 0; i < n; i++) step(s, [0, 0]); return s.fighters[1].percent / 10; };
+  TEST_CONFIG.SMASH_FLICK_FRAMES = FLICK;
+  const f = run(mk(30), BTN.SMASH), u = run(mk(12, -24), BTN.SMASH | BTN.UP), d1 = run(mk(-16), BTN.SMASH | BTN.DOWN), d2 = run(mk(16), BTN.SMASH | BTN.DOWN);
+  check('Avocado Smash 18% with the pit, Volcano Pop 15%, Hula Spin 14% behind and in front', f === 18 && u === 15 && d1 === 14 && d2 === 14, `${f}% / ${u}% / ${d1}% / ${d2}%`);
+  TEST_CONFIG.SMASH_FLICK_FRAMES = 0;
+  const roll = run(mk(70), BTN.SPECIAL, 70), lob = run(mk(60), BTN.SPECIAL | BTN.RIGHT, 70), chomp = run(mk(14), BTN.SPECIAL | BTN.DOWN, 60);
+  const o = mk(400); const oa = o.fighters[0], y0 = oa.y; step(o, [BTN.SPECIAL | BTN.UP, 0]); let top = 0; for (let i = 0; i < 60; i++) { step(o, [0, 0]); top = Math.max(top, (y0 - oa.y) / FX); }
+  check('Sushi Roll 7%, Dink Shot lob 7%, Snack Attack chomp 8%, Aloha Wave rides up', roll === 7 && lob === 7 && chomp === 8 && top > 80 && top < 170, `${roll}% / ${lob}% / ${chomp}% / up ${Math.round(top)}px`);
+  // Snack Attack heals 3% (once every ten seconds)
+  const h = mk(400); h.fighters[0].percent = 200; run(h, BTN.SPECIAL | BTN.DOWN, 60); const once = h.fighters[0].percent; run(h, BTN.SPECIAL | BTN.DOWN, 60);
+  check('Snack Attack heals 3%, then not again for ten seconds', once === 170 && h.fighters[0].percent === 170, `${once / 10}% then ${h.fighters[0].percent / 10}%`);
 }
 
 process.exit(fails ? 1 : 0);
