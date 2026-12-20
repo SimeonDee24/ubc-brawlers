@@ -63,6 +63,8 @@ export class Renderer {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.doll = new DollRenderer();
+    this.simeonFront = new Image();
+    this.simeonFront.src = new URL('../assets/models/simeon-front.png', import.meta.url).href;
     this.bgs = new Map();   // one pre-rendered background per stage
     this.thumbs = new Map();
     this.bg = null;
@@ -2197,11 +2199,15 @@ export class Renderer {
       ctx.fillStyle = bg; ctx.fillRect(r.x, r.y, r.w, r.h);
       ctx.save();
       ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
-      if (ch) this.doll.drawHead(ctx, ch, 0, r.x + r.w / 2, r.y + r.h * 0.5, r.w * 0.72);
+      const band = ch && ch.lastName ? Math.max(13, Math.round(r.h * 0.3)) : Math.max(8, Math.round(r.h * 0.2));
+      if (ch && ch.id === 'simeon' && this.simeonFront.naturalWidth) {
+        const size = Math.min(r.w, r.h - band);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(this.simeonFront, r.x + (r.w - size) / 2, r.y + r.h - band - size, size, size);
+      } else if (ch) this.doll.drawHead(ctx, ch, 0, r.x + r.w / 2, r.y + r.h * 0.5, r.w * 0.72);
       else drawText(ctx, '?', r.x + r.w / 2, r.y + r.h * 0.12, '#ffe14a', Math.max(3, Math.round(r.h / 9)), 'center', '#000000');
       ctx.restore();
       // first name, and the last name small under it
-      const band = ch && ch.lastName ? Math.max(13, Math.round(r.h * 0.3)) : Math.max(8, Math.round(r.h * 0.2));
       ctx.fillStyle = 'rgba(8,8,24,0.85)'; ctx.fillRect(r.x, r.y + r.h - band, r.w, band);
       if (ch && ch.lastName) {
         drawText(ctx, ch.name, r.x + r.w / 2, r.y + r.h - band + 1, '#ffffff', 1, 'center');
